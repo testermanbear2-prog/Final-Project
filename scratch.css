@@ -1,0 +1,102 @@
+:root {
+  --bg: #143323;
+  --panel: #1d4630;
+  --ink: #f4f1e8;
+  --muted: #bcd3c2;
+  --accent: #e2a65b;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: "Trebuchet MS", "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+h1, h2, h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.2;
+}
+
+h1 { color: var(--ink); font-size: clamp(2.3rem, 6vw, 3.8rem); margin: 0 0 0.75rem; }
+h2 { color: var(--accent); font-size: 1.9rem; margin: 0 0 1rem; }
+
+a { color: var(--accent); }
+a:hover { color: #ffffff; }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Layout divs */
+.wrapper {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin-bottom: 2.5rem;
+}
+
+.hero img { width: 100%; height: auto; max-width: 320px; justify-self: center; }
+.lead { color: var(--muted); font-size: 1.2rem; max-width: 34em; }
+
+.panel {
+  background-color: var(--panel);
+  border-left: 5px solid var(--accent);
+  padding: 1.75rem 1.75rem 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+/* Nested lists */
+.panel ol { padding-left: 1.4rem; max-width: 40em; }
+.panel ol > li { margin-bottom: 0.9rem; font-weight: bold; }
+.panel ol ul { color: var(--muted); font-weight: normal; margin-top: 0.3rem; }
+
+/* Responsive 16:9 video box */
+.video-frame {
+  position: relative;
+  padding-top: 56.25%;
+  background-color: #000;
+}
+.video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.viz-frame { background-color: #ffffff; padding: 0.5rem; overflow-x: auto; }
+.caption { color: var(--muted); font-size: 0.95rem; margin: 0.75rem 0 0; }
+
+.button {
+  display: inline-block;
+  background-color: var(--accent);
+  color: var(--bg);
+  font-weight: bold;
+  text-decoration: none;
+  padding: 0.7rem 1.4rem;
+}
+.button:hover { background-color: #ffffff; color: var(--bg); }
+
+.footer { color: var(--muted); font-size: 0.95rem; text-align: center; margin-top: 2.5rem; }
+
+@media (max-width: 700px) {
+  .hero { grid-template-columns: 1fr; }
+}

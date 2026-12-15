@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Numbers on the Diamond: Baseball and Analytics</title>
+  <link rel="stylesheet" href="css/scratch.css">
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body>
+  <div class="wrapper" id="top">
+
+    <div class="topnav">
+      <a href="index.html">Back to my professional site</a>
+      <a href="#stats">Stats</a>
+      <a href="#video">Video</a>
+      <a href="#data">Chart</a>
+      <a href="#app">Game</a>
+      <a href="resume.html">Résumé</a>
+    </div>
+
+    <div class="hero">
+      <div>
+        <h1>Numbers on the diamond</h1>
+        <p class="lead">I play Division I baseball and study business, so I like asking what the numbers say about the game. This page covers the stats I look at, a video that explains them, a chart you can explore, and a game about building a team on a budget.</p>
+      </div>
+      <img src="images/baseball.svg" alt="Illustration of a baseball with red stitching">
+    </div>
+
+    <div class="panel" id="stats">
+      <h2>How I read a hitter</h2>
+      <ol>
+        <li>Does he get on base?
+          <ul>
+            <li>On-base percentage counts hits, walks, and hit-by-pitches</li>
+            <li>Batting average ignores walks completely</li>
+          </ul>
+        </li>
+        <li>Does he hit for power?
+          <ul>
+            <li>Slugging percentage gives extra-base hits more weight</li>
+            <li>OPS adds on-base and slugging together</li>
+          </ul>
+        </li>
+        <li>What does he cost?
+          <ul>
+            <li>Salary compared with production</li>
+            <li>How many years the team controls his contract</li>
+          </ul>
+        </li>
+      </ol>
+      <p>That last question is the heart of <em>Moneyball</em>: a smaller-budget team can win by paying for skills the market undervalues.</p>
+    </div>
+
+    <div class="panel" id="video">
+      <h2>Baseball stats explained</h2>
+      <div class="video-frame">
+        <iframe src="https://www.youtube.com/embed/S-pnuoPpmbI" title="Baseball stats explained simply, from batting average to WAR" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <p class="caption">If the video doesn’t load, <a href="https://www.youtube.com/watch?v=S-pnuoPpmbI">watch it on YouTube</a>.</p>
+    </div>
+
+    <div class="panel" id="data">
+      <h2>Compare players yourself</h2>
+      <div class="viz-frame">
+        <tableau-viz src="https://public.tableau.com/views/Baseball_8/PlayerBattingComparison" width="100%" height="800" hide-tabs toolbar="bottom"></tableau-viz>
+      </div>
+      <p class="caption">A Tableau Public dashboard that compares players’ batting statistics across seasons. Use the drop-down menus to choose seasons, teams, and players.</p>
+    </div>
+
+    <div class="panel" id="app">
+      <h2>Play: Moneyball Manager</h2>
+      <p>Build a nine-man lineup on a $100M payroll, then play a 162-game season. I made it with an AI assistant.</p>
+      <a class="button" href="app.html">Open the game</a>
+    </div>
+
+    <div class="footer">
+      <a href="#top">Back to top</a> or <a href="index.html">return to my professional site</a>
+    </div>
+
+  </div>
+</body>
+</html>

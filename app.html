@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moneyball Manager: A Baseball Roster Game</title>
+<style>
+:root{--bg:#143323;--panel:#1d4630;--ink:#f4f1e8;--muted:#bcd3c2;--accent:#e2a65b;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",Helvetica,Arial,sans-serif;line-height:1.6}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 .5rem}
+h1{font-size:clamp(2rem,5vw,3rem)}
+h2{color:var(--accent);font-size:1.4rem}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+.lead{color:var(--muted);max-width:42em}
+.panel{background:var(--panel);border-left:5px solid var(--accent);padding:1.25rem 1.5rem;margin-bottom:1.5rem}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid rgba(244,241,232,.18)}
+th{color:var(--accent)}
+td.num,th.num{text-align:center}
+tr.on td{background:rgba(226,166,91,.16)}
+input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--accent)}
+.status{font-size:1.1rem;margin-bottom:.75rem}
+.over{color:#ffb3a7;font-weight:bold}
+.dev{display:flex;gap:.6rem;align-items:flex-start;margin:1rem 0}
+.play{padding:.8rem 1.6rem;font:inherit;font-weight:bold;font-size:1.1rem;background:var(--accent);color:var(--bg);border:0;cursor:pointer}
+.play:disabled{opacity:.5;cursor:not-allowed}
+.record{font-family:"Courier New",monospace;font-size:3rem;color:var(--accent)}
+.small{color:var(--muted);margin:.25rem 0}
+ol{padding-left:1.4rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p><a href="scratch.html">Back to Numbers on the Diamond</a></p>
+  <h1>Moneyball Manager</h1>
+  <p class="lead">You’re the general manager with a $100M payroll. Sign nine hitters, decide whether to fund a development program, then play a 162-game season. The players are fictional, but the lesson is real: price and production don’t always match.</p>
+
+  <div class="panel">
+    <div class="status">Payroll: <b id="spent">$0M</b> of $100M | Hitters signed: <b id="count">0</b> of 9</div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Player</th><th class="num">Cost</th><th class="num">Contact</th><th class="num">Power</th><th class="num">Speed</th><th class="num">Sign</th></tr></thead>
+        <tbody id="roster"></tbody>
+      </table>
+    </div>
+    <label class="dev"><input type="checkbox" id="dev"><span>Fund a development program ($8M). It raises every signed hitter’s weakest rating by 1.</span></label>
+    <button class="play" id="play" disabled>Play season</button>
+    <p class="small" id="msg" aria-live="polite">Sign nine hitters to begin.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Season results</h2>
+    <div class="record" id="record" aria-live="polite">0–0</div>
+    <p id="verdict"></p>
+    <p class="small">Best season: <span id="best">none yet</span></p>
+    <ol id="history"></ol>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const BUDGET = 100, DEV_COST = 8, SIZE = 9;
+// name, cost ($M), contact, power, speed (all fictional players)
+const PLAYERS = [
+  ["Dre Alvarado",18,6,9,4], ["Kenji Mori",16,5,8,8], ["Tom Brannigan",6,8,3,4],
+  ["Marcus Bell",14,7,7,6], ["Luis Ortega",9,8,4,5], ["Sam Whitaker",5,7,3,3],
+  ["Rico Vance",17,4,9,7], ["Jake Polanski",7,7,5,2], ["Andre Dixon",12,6,6,9],
+  ["Cal Hennessy",4,6,2,5], ["Ty Nakamura",10,9,4,6], ["Ben Okafor",13,5,8,5],
+  ["Wes Lindgren",3,5,4,3], ["Eli Navarro",11,7,6,5]
+];
+const picked = new Set();
+let seasonNo = 0, running = false;
+
+function build() {
+  PLAYERS.forEach((p, i) => {
+    const tr = document.createElement("tr");
+    tr.id = "row" + i;
+    tr.innerHTML = "<td>" + p[0] + "</td><td class='num'>$" + p[1] + "M</td><td class='num'>" + p[2] + "</td><td class='num'>" + p[3] + "</td><td class='num'>" + p[4] + "</td><td class='num'><input type='checkbox' id='p" + i + "' aria-label='Sign " + p[0] + "'></td>";
+    $("roster").appendChild(tr);
+    $("p" + i).addEventListener("change", e => {
+      if (e.target.checked) picked.add(i); else picked.delete(i);
+      $("row" + i).className = e.target.checked ? "on" : "";
+      update();
+    });
+  });
+}
+
+function payroll() {
+  let t = $("dev").checked ? DEV_COST : 0;
+  picked.forEach(i => t += PLAYERS[i][1]);
+  return t;
+}
+
+function update() {
+  const spent = payroll(), n = picked.size, over = spent > BUDGET;
+  $("spent").textContent = "$" + spent + "M";
+  $("spent").className = over ? "over" : "";
+  $("count").textContent = n;
+  PLAYERS.forEach((p, i) => { $("p" + i).disabled = !picked.has(i) && n >= SIZE; });
+  const ready = n === SIZE && !over && !running;
+  $("play").disabled = !ready;
+  $("msg").textContent = over ? "Over budget by $" + (spent - BUDGET) + "M. Drop someone or skip the development program."
+    : n < SIZE ? "Sign " + (SIZE - n) + " more hitter" + (SIZE - n === 1 ? "" : "s") + " to begin."
+    : "Ready. $" + (BUDGET - spent) + "M left unspent.";
+}
+
+// Contact (getting on base) is weighted most: the market undervalues it
+function lineup() {
+  let sum = 0, contact = 0;
+  picked.forEach(i => {
+    let [, , c, p, s] = PLAYERS[i];
+    if ($("dev").checked) {
+      const low = Math.min(c, p, s);
+      if (c === low) c++; else if (p === low) p++; else s++;
+      c = Math.min(c, 10); p = Math.min(p, 10); s = Math.min(s, 10);
+    }
+    sum += 0.55 * c + 0.35 * p + 0.15 * s;
+    contact += c;
+  });
+  return { sum, avgContact: contact / SIZE };
+}
+
+function winChance(sum) {
+  const rpg = 4.5 + (sum - 52.2) * 0.12;
+  return Math.pow(rpg, 1.83) / (Math.pow(rpg, 1.83) + Math.pow(4.5, 1.83));
+}
+
+function playSeason() {
+  running = true; update();
+  const { sum, avgContact } = lineup();
+  const p = winChance(sum), spent = payroll();
+  let games = 0, wins = 0;
+  $("verdict").textContent = "";
+  const timer = setInterval(() => {
+    for (let k = 0; k < 6 && games < 162; k++, games++) if (Math.random() < p) wins++;
+    $("record").textContent = wins + "–" + (games - wins);
+    if (games >= 162) { clearInterval(timer); finish(wins, spent, avgContact); }
+  }, 25);
+}
+
+function finish(wins, spent, avgContact) {
+  running = false; seasonNo++;
+  let v = "Rebuilding year. Try cheaper, higher-contact hitters.";
+  if (wins >= 95) v = "Division champions! You found the value.";
+  else if (wins >= 88) v = "Playoff team. Nice work.";
+  else if (wins >= 81) v = "A winning season, but no October baseball.";
+  $("verdict").textContent = v;
+  const li = document.createElement("li");
+  li.textContent = "Season " + seasonNo + ": " + wins + "–" + (162 - wins) + " (payroll $" + spent + "M, average contact " + avgContact.toFixed(1) + ")";
+  $("history").prepend(li);
+  while ($("history").children.length > 6) $("history").lastChild.remove();
+  let best = 0;
+  try { best = Number(localStorage.getItem("mmBest")) || 0; if (wins > best) { best = wins; localStorage.setItem("mmBest", best); } } catch (e) { best = Math.max(best, wins); }
+  $("best").textContent = best + " wins";
+  update();
+}
+
+try { const b = localStorage.getItem("mmBest"); if (b) $("best").textContent = b + " wins"; } catch (e) {}
+build();
+$("dev").addEventListener("change", update);
+$("play").addEventListener("click", playSeason);
+update();
+</script>
+</body>
+</html>
